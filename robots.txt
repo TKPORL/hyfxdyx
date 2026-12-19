@@ -1,7 +1,8 @@
 User-agent: *
-Disallow: /data/
-Disallow: /scripts/
-Disallow: /tsinhoht.html
 Allow: /
+Disallow: /comments-preview.html
+Disallow: /email-preview.html
+Disallow: /site-preview.html
+Disallow: /Tsinhoht.html
 
 Sitemap: https://tkporl.github.io/hyfxdyx/sitemap.xml

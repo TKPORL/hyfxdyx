@@ -1,0 +1,574 @@
+/* Tsinho黄油站 公共样式（#12：从帖子页内联 <style> 抽成公共文件，走浏览器缓存）。
+   唯一真相在仓库文件 assets/css/site.css；帖子页通过 <link rel="stylesheet" href="assets/css/site.css"> 引用。 */
+  /* 帖子页原始模板自带 body{margin:50px 20px}（老式固定顶栏时代的遗留）。它会让整个导航下移 50px，
+     且 sticky 无法越过含块上边界 → 导航永远回不到顶部。这里把 margin 归零，
+     左右留白与底部留白改由本文件负责。 */
+  body{margin:0}
+  /* 详情弹窗锁滚动时滚动条会消失，用常驻槽位避免整页横向跳（2026-11-15） */
+  html{scrollbar-gutter:stable}
+  body.narrow{max-width:1280px !important;margin:0 auto !important;padding:0 20px 40px !important}
+  /* 2026-12-17：帖子页顶栏与首页顶栏对齐——body.narrow 的左右 padding 只留给正文，header 不再叠一层内边距 */
+  body.narrow>header{padding-left:0;padding-right:0}
+  /* ===== 全站统一顶部导航（与 scripts/gen.js 的 NAV_CSS 保持一致，改一处要同步改另一边）===== */
+  /* 帖子页左右留白由 body.narrow 提供，header 只留下方间距，保证导航与正文左右对齐。
+     header 本身保持透明——只有那条 .hd-bar 是实体 UI，滚动时正文从它下面穿过。
+     顶部不留缝、导航卡片上圆角改为直角（方案 B）：避免滚动时正文在导航上方露出一条被切一半的内容。 */
+  header{position:sticky;top:0;z-index:20;padding:0 20px;background:rgba(250,249,247,.62);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border-bottom:1px solid rgba(236,235,233,.55)}
+  .hd-bar{max-width:1280px;margin:0 auto;background:transparent;border:none;box-shadow:none;display:flex;align-items:center;gap:14px;padding:10px 14px;min-height:62px}
+  /* 2026-12-17 性能：低端机/省流（nav.js 给 body 加 .mrhx-lite）→ 顶栏不要毛玻璃，改纯色底 */
+  body.mrhx-lite header{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(250,249,247,.97)}
+  body.mrhx-lite .node{animation:none!important}
+  body.mrhx-lite .node-list>.node{animation-delay:0s!important}
+  .hd-bar .logo{display:flex;align-items:center;flex-shrink:0;text-decoration:none}
+  .hd-bar .logo img{width:134px;height:auto;border-radius:8px;display:block}
+  /* 菜单项是带边框的胶囊按钮，在可用宽度里自动铺开（space-evenly）：窗口变宽时逐级拉开、
+     变窄时自动收拢；hover/当前页为红边浅红底。字号保持 13px 不变——不靠缩小文字塞布局，见手册「响应式布局」。
+     胶囊最小总宽约 424px，断点相应从 540 提到 680 */
+  .hd-bar .menu{display:flex;align-items:center;justify-content:center;gap:12px;flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden;max-width:1000px;transition:max-width .34s cubic-bezier(.2,.8,.2,1),transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear 0s}
+  .hd-bar .menu a{font-size:14px;color:#555;text-decoration:none;padding:9px 16px;border:1px solid #ecebe9;background:#fff;border-radius:10px;white-space:nowrap;transition:color .18s ease,background .18s ease,border-color .18s ease}
+  .hd-bar .menu a:nth-child(1){transition-delay:0s,0s,0s,.12s,.12s}
+  .hd-bar .menu a:nth-child(2){transition-delay:0s,0s,0s,.08s,.08s}
+  .hd-bar .menu a:nth-child(3){transition-delay:0s,0s,0s,.04s,.04s}
+  .hd-bar .menu a:nth-child(4){transition-delay:0s,0s,0s,0s,0s}
+  .hd-bar .menu a:hover,.hd-bar .menu a.on{color:#e5484d;background:#fdf3f3;border-color:#f0b4b6}
+  .hd-bar .acts{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-left:14px}
+  .hd-bar .icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid #ecebe9;background:#faf9f7;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.18s;font:inherit;padding:0}
+/* 2026-10-14（站长）顶栏按钮加文字备注（第二版）：
+   第一版把按钮改成"图标+文字"的胶囊，站长说太怪 —— 改回原样：
+   圆形图标按钮完全不动，只在图标下方加一行 10px 小字（放大镜下「搜索」、三点下「菜单」）。 */
+.hd-bar .icon-btn{position:relative}
+.hd-bar .icon-btn .ico-label{display:block;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;font-size:10px;line-height:1;color:#9a9a9a;white-space:nowrap;pointer-events:none}
+.hd-bar .acts{margin-bottom:12px}
+/* ===== 「其他资源」顶栏下拉（2026-10-24，与 gen.js 的 NAV_CSS 同步维护）=====
+   位置：菜单最后一项；形态：竖排一条一条；桌面端 .menu 必须 overflow:visible，否则面板被裁 */
+@media (min-width:1201px){.hd-bar .menu{overflow:visible}}
+.res-dd{position:relative;flex-shrink:0}
+.res-btn{display:flex;align-items:center;gap:6px;font-size:14px;color:#555;background:#fff;border:1px solid #ecebe9;border-radius:10px;padding:9px 16px;cursor:pointer;font-family:inherit;transition:.18s;white-space:nowrap}
+.res-btn:hover,.res-dd.open .res-btn{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+.res-btn .chev{width:12px;height:12px;stroke:#999;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.res-dd.open .res-btn .chev{transform:rotate(180deg)}
+.res-menu{position:absolute;top:calc(100% + 8px);right:0;width:196px;max-height:min(70vh,520px);overflow-y:auto;background:#fff;border:1px solid #ecebe9;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.10);padding:6px;display:flex;flex-direction:column;gap:2px;z-index:26;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s linear .24s}
+.res-dd.open .res-menu{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.res-menu a{display:block;font-size:13px;color:#555;text-decoration:none;padding:9px 11px;border-radius:8px;white-space:nowrap;transition:.16s}
+.res-menu a:hover{color:#e5484d;background:#fdf3f3}
+@media (max-width:1200px){.res-dd{display:none}}
+/* 抽屉内「其他资源」区（手机） */
+#mrhxMoreDrop .drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#mrhxMoreDrop .drawer-body .drop-menu{flex:0 0 auto;overflow:visible}
+/* 2026-11-01（站长）：抽屉里「其他资源」改成与上方菜单项同款的可折叠按钮（与 gen.js 的 NAV_CSS 同步维护） */
+#mrhxMoreDrop .drawer-res{display:block;width:100%;box-sizing:border-box;padding:12px 14px 18px;border-top:1px solid #f0eeec;margin-top:2px}
+#mrhxMoreDrop .drawer-res-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;box-sizing:border-box;font-size:15px;font-weight:600;color:#3a3a3a;background:#faf9f7;border:1px solid #ecebe9;border-radius:12px;padding:13px 14px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 1px 0 rgba(0,0,0,.02);transition:.18s}
+#mrhxMoreDrop .drawer-res-btn:hover,#mrhxMoreDrop .drawer-res.open .drawer-res-btn{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+#mrhxMoreDrop .drawer-res-btn .nic{width:16px;height:16px;stroke:#999;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#mrhxMoreDrop .drawer-res-btn:hover .nic,#mrhxMoreDrop .drawer-res.open .drawer-res-btn .nic{stroke:#e5484d}
+#mrhxMoreDrop .drawer-res-btn .chev{width:14px;height:14px;margin-left:auto;stroke:#999;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;transition:transform .22s}
+#mrhxMoreDrop .drawer-res.open .drawer-res-btn .chev{transform:rotate(180deg);stroke:#e5484d}
+#mrhxMoreDrop .drawer-res-g{display:none;flex-direction:column;gap:6px;margin-top:8px}
+#mrhxMoreDrop .drawer-res.open .drawer-res-g{display:flex}
+#mrhxMoreDrop .drawer-res-g a{display:flex;align-items:center;font-size:15px;font-weight:600;color:#3a3a3a;text-decoration:none;padding:13px 14px 13px 24px;background:#faf9f7;border:1px solid #ecebe9;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.02);transition:.18s}
+#mrhxMoreDrop .drawer-res-g a:hover,#mrhxMoreDrop .drawer-res-g a:active{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+
+  .hd-bar .icon-btn:hover{background:#fdf3f3;border-color:#f0b4b6}
+  .hd-bar .icon-btn svg{width:18px;height:18px;stroke:#666;fill:none;stroke-width:1.6;stroke-linecap:round}
+  .hd-bar .icon-btn:hover svg{stroke:#e5484d}
+  .hd-bar .icon-btn[aria-expanded="true"]{background:#e5484d;border-color:#e5484d}
+  .hd-bar .icon-btn[aria-expanded="true"] svg{stroke:#fff}
+  .hd-bar .icon-btn:hover .dot{fill:#e5484d}
+  .hd-bar .more-btn[aria-expanded="true"] .dot{fill:#fff}
+  .hd-bar .more-btn{transition:opacity .3s cubic-bezier(.2,.8,.2,1) .24s,transform .3s cubic-bezier(.2,.8,.2,1) .24s,width .3s cubic-bezier(.2,.8,.2,1) .24s,border-width .3s ease .24s,visibility 0s linear 0s}
+  .hd-bar .dot{transform-box:fill-box;transform-origin:center;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+  .hd-bar .more-btn[aria-expanded="true"] .dot-1{transform:translateX(5.5px) rotate(45deg) scaleX(2.8)}
+  .hd-bar .more-btn[aria-expanded="true"] .dot-3{transform:translateX(-5.5px) rotate(-45deg) scaleX(2.8)}
+  .hd-bar .more-btn[aria-expanded="true"] .dot-2{transform:scale(0);opacity:0}
+  .nav-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+  .nav-drop.open{grid-template-rows:1fr}
+  .nav-drop>div{overflow:hidden;min-height:0}
+  .nav-drop .drop-inner{max-width:900px;margin:8px auto 0;background:#fff;border:1px solid #ecebe9;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.07);padding:6px;opacity:0;transform:translateY(-6px);transition:opacity .24s ease,transform .3s cubic-bezier(.2,.8,.2,1)}
+  .nav-drop.open .drop-inner{opacity:1;transform:translateY(0)}
+  /* ===== 2026-11-01（站长）：公告收纳按钮 + 下拉面板 + 一键加群 =====
+     注意：这段与 scripts/gen.js 的 NAV_CSS 是同一份样式（首页内联、帖子页读本文件），
+     改一处必须同步另一处，否则帖子页会掉样式。 */
+  .hd-bar .ann-btn{position:relative}
+  .hd-bar .ann-btn.has-dot::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #faf9f7;animation:mrhxDot 2.4s ease-in-out infinite}
+  @keyframes mrhxDot{0%,100%{opacity:1}50%{opacity:.4}}
+  /* 群聊胶囊：浅红底 + 深红字，小尺寸，一排排下来不抢眼（站长 2026-11-01 选型） */
+  /* 2026-11-02（站长判定公告按钮是误触源头）：窄屏顶栏不放公告按钮，入口挪到菜单抽屉顶部 */
+  /* 2026-11-02 晚：窄屏不再隐藏公告按钮，已与搜索并排放在顶栏 */
+  #mrhxMoreDrop .drawer-ann{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:600;color:#3a3a3a;background:#faf9f7;border:1px solid #ecebe9;border-radius:12px;padding:13px 14px;margin:0 0 8px;cursor:pointer;text-align:left;box-shadow:0 1px 0 rgba(0,0,0,.02);transition:.18s}
+  #mrhxMoreDrop .drawer-ann .nic{width:16px;height:16px;stroke:#999;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  #mrhxMoreDrop .drawer-ann:hover{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+  #mrhxMoreDrop .drawer-ann:hover .nic{stroke:#e5484d}
+  @media (min-width:1201px){#mrhxMoreDrop .drawer-ann{display:none}}
+  .mrhx-ann-groups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:9px auto 2px}
+  .mrhx-ann-groups--qq{max-width:250px}
+  .mrhx-ann-groups--ct{max-width:340px}
+  .mrhx-ann-sep{width:200px;height:1px;background:#f2ece7;margin:11px auto}
+  .mrhx-ann-g{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:#fdf0f0;border:1px solid #f6d5d6;color:#c93a3f;font-size:12px;font-weight:600;text-decoration:none;transition:.18s;line-height:1.5}
+  .mrhx-ann-g b{font-weight:700;font-variant-numeric:tabular-nums}
+  .mrhx-ann-g:hover{background:#e5484d;border-color:#e5484d;color:#fff}
+  .mrhx-popup-content p a{color:inherit;text-decoration:none}
+  .mrhx-popup-content .mrhx-ann-block{margin-top:14px}
+  .mrhx-ann-h{font-size:12px;font-weight:700;color:#2b2b2b;margin:0 0 3px}
+  .mrhx-ann-sub{font-size:11px;color:#a8a29b;line-height:1.5;margin:0 0 9px}
+  .mrhx-popup-content .mrhx-ann-sign{margin-top:10px;font-size:12px;color:#9a9a9a}
+  .mrhx-popup-content .mrhx-ann-groups{margin:0 auto}
+  /* 公告顶部的帮助入口（解压教程等）：浅蓝系，与粉红的群胶囊区分开 */
+  /* 搜索改成 fixed 居中浮层，彻底脱离 sticky header（安卓弹键盘不会再把它顶走） */
+  #mrhxSearchDrop{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:9998;background:rgba(0,0,0,.45);padding:14vh 16px 0;box-sizing:border-box;overflow:auto}
+  #mrhxSearchDrop.open{display:block}
+  #mrhxSearchDrop>div{max-width:600px;margin:0 auto;overflow:visible;min-height:0}
+  #mrhxSearchDrop .drop-inner{margin:0;max-width:none;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+  .mrhx-ann-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}
+  .mrhx-ann-tool{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#eef4ff;border:1px solid #cfe0ff;color:#2f6fed;font-size:12px;font-weight:600;text-decoration:none;transition:.18s}
+  .mrhx-ann-tool:hover{background:#2f6fed;border-color:#2f6fed;color:#fff}
+  .nav-drop .search-row{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px}
+  .nav-drop .search-row input{flex:1;min-width:0;font:inherit;font-size:13.5px;border:none;outline:none;background:transparent;color:#2b2b2b;padding:9px 0}
+  .nav-drop .search-row input::placeholder{color:#b4b2a9}
+  .nav-drop .search-row .go{width:34px;height:34px;border-radius:9px;border:none;background:#e5484d;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:.2s}
+  .nav-drop .search-row .go:hover{background:#c93a3f}
+  .nav-drop .search-row .go svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round}
+  .nav-drop .search-row .x{width:40px;height:40px;border-radius:50%;border:1px solid #ecebe9;background:#faf9f7;cursor:pointer;color:#888;font:inherit;font-size:15px;line-height:1;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .nav-drop .search-row .x:hover{border-color:#f0b4b6;color:#e5484d}
+  .nav-drop .drop-menu{display:flex;flex-wrap:wrap;gap:4px;padding:4px}
+  .nav-drop .drop-menu a{font-size:13.5px;color:#555;text-decoration:none;padding:9px 13px;border-radius:9px;background:#faf9f7;border:1px solid #f0eeec;white-space:nowrap;transition:.18s}
+  .nav-drop .drop-menu a:hover,.nav-drop .drop-menu a.on{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+  @media (min-width:1201px){.hd-bar .more-btn{opacity:0;transform:scale(.88);width:0;border-width:0;pointer-events:none;visibility:hidden;transition:opacity .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1),border-width .28s ease,visibility 0s linear .3s}}
+  @media (max-width:1200px){.hd-bar .menu{max-width:0;transform:translateX(26px);pointer-events:none;visibility:hidden;transition:max-width .34s cubic-bezier(.2,.8,.2,1),transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear .38s}.hd-bar .menu a{opacity:0;transform:translateX(22px)}.hd-bar .menu a:nth-child(1){transition-delay:0s,0s,0s,0s}.hd-bar .menu a:nth-child(2){transition-delay:0s,0s,.03s,.03s}.hd-bar .menu a:nth-child(3){transition-delay:0s,0s,.06s,.06s}.hd-bar .menu a:nth-child(4){transition-delay:0s,0s,.09s,.09s}.nav-drop .drop-menu a{flex:1 1 auto;text-align:center}}
+  @media (prefers-reduced-motion: reduce){.hd-bar .dot,.nav-drop,.nav-drop .drop-inner,.hd-bar .more-btn,.hd-bar .menu,.hd-bar .menu a{transition:none}.mrhx-detail{animation:none}}
+  .mrhx-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .mrhx-btn{display:inline-flex;align-items:center;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;text-decoration:none;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .mrhx-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .mrhx-btn-m{background:#e5484d;color:#fff}
+  .mrhx-btn-m:hover{background:#c93a3f}
+  .mrhx-btn-b{background:#e6f4ea;color:#1a7f37;border:1px solid #b7e2c4}
+  .mrhx-btn-b:hover{background:#d8edde}
+  .mrhx-btn-u{background:#e8f0ff;color:#1e6fff;border:1px solid #bcd4ff}
+  /* 2026-10-13 解压码/作弊码按钮：在下载按钮行内，点击即复制（金黄/紫，虚线） */
+  .mrhx-unzip,.mrhx-cheat,.mrhx-sponsor{display:inline-flex;align-items:center;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;transition:.2s;border:1px dashed;box-sizing:border-box;min-height:30px}
+  .mrhx-unzip{background:#fffaf0;color:#b8860b;border-color:#e0a800}
+  .mrhx-unzip:hover{background:#fff3d6;border-style:solid}
+  .mrhx-cheat{background:#EEEDFE;color:#534AB7;border-color:#7F77DD}
+  .mrhx-cheat:hover{background:#e3defb;border-style:solid}
+.mrhx-sponsor{background:#eafaf1;color:#1a7f37;border-color:#1a7f37}
+.mrhx-sponsor:hover{background:#d5f2e1;border-style:solid}
+  .mrhx-unzip.ok,.mrhx-cheat.ok,.mrhx-sponsor.ok{background:#e6f4ea;border-color:#1a7f37;color:#1a7f37}
+  /* 2026-10-13 解压码按钮：点击即复制（卡片/弹窗通用） */
+  /* 2026-10-13 多图卡片：卡片上只显示封面（第一张），其余图在介绍弹窗里看 */
+  .node .image-list .image-row:nth-child(n+2),body.mrhx-grid2 .node .image-list .image-row:nth-child(n+2){display:none}
+  /* 弹窗图片区：顶部封面 + 图集，下面是完整文字介绍 */
+  .mrhx-detail-cover:empty,.mrhx-detail-imgs:empty{display:none}
+  .mrhx-detail-cover{margin:0 0 12px}
+  .mrhx-detail-cover img{width:100%;border-radius:10px;display:block}
+  .mrhx-detail-imgs{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+  .mrhx-detail-imgs img{width:100%;border-radius:10px;display:block}
+  /* 2026-10-13 解压码/作弊码按钮：跟下载按钮同风格，放在下载链接后面，点击即复制 */
+  .mrhx-codes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  /* 卡片是 flex + order 排序：与下载按钮同 order，靠 DOM 顺序（脚本插在 .mrhx-dl 之后）落在其下方 */
+  body.mrhx-grid2 .node .mrhx-codes{order:3;margin:0 14px 12px}
+  .mrhx-code{display:inline-flex;align-items:center;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s}
+  .mrhx-code:hover{transform:translateY(-2px)}
+  .mrhx-code-u{background:#fffaf0;color:#b8860b;border-color:#f0d9a0}
+  .mrhx-code-u:hover{background:#fff3d6;border-color:#e0a800}
+  .mrhx-code-c{background:#f3f0ff;color:#534AB7;border-color:#d8d2f5}
+  .mrhx-code-c:hover{background:#ebe7ff;border-color:#7f77dd}
+  .mrhx-code.ok{background:#e6f4ea;color:#1a7f37;border-color:#1a7f37}
+  .mrhx-btn-u:hover{background:#d8e6ff}
+  .mrhx-btn-qk{background:#6366f1;color:#fff}
+  .mrhx-btn-qk:hover{background:#4f46e5}
+  .mrhx-btn-nav{background:#fff;color:#333;border:1px solid #e5e6e8}
+  .mrhx-btn-nav:hover{border-color:#e5484d;color:#e5484d;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  /* 2026-10-26（站长）：帖子底部导航行加「赞助本站」，跳 sponsor.html。
+     ★配色与相邻按钮**完全一致**（白底 / #333 字 / #e5e6e8 边框 / hover 红边），
+       2026-10-26 晚站长否掉第一版的淡红底红字 —— 一排按钮里只它一个是红的，像报错。 */
+  /* 赞助按钮只有一份 DOM（在中间组组尾，紧挨「解压教程」），两端文案都是「赞助本站」 */
+  /* 底部导航行：上一期 | 官网 全部黄油 解压教程 | 下一期，三段一行 */
+  .mrhx-navrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:nowrap}
+  /* 2026-10-17（站长改版）：资源导航条去 Logo 去大框，改紧凑横排——按钮大小对齐 .mrhx-btn-nav（上一期/官网/解压教程），
+     一行放不下自动折行；蓝色保留以区分于分页行 */
+  .mrhx-resblock{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 0}
+  .mrhx-resblock .res-logo{display:none}
+  .mrhx-resblock .res-grid{display:contents}
+  .mrhx-resblock .res-grid a{display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border:1px solid #e3e1de;border-radius:9px;background:#fff;color:#444;font-size:13px;font-weight:600;text-decoration:none;text-align:center;line-height:1.4;white-space:nowrap;transition:.15s}
+  .mrhx-resblock .res-grid a:hover{background:#f5f4f2}
+  .mrhx-navrow .mrhx-btn-nav{flex:0 0 auto;white-space:nowrap}
+  .mrhx-navmid{display:flex;gap:6px;flex:1;justify-content:center;min-width:0;flex-wrap:nowrap;overflow:hidden}
+  .mrhx-grid{display:flex;flex-wrap:wrap;gap:10px;max-width:560px}
+  .mrhx-grid .mrhx-btn{justify-content:center;text-align:center}
+  @keyframes mrhxDimIn{from{opacity:0}to{opacity:1}}
+  @keyframes mrhxFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* 2026-12-17 性能：① 入场动画只给前 6 张（原为 500 张一起动画+逐张延迟）；② 屏幕外卡片不参与布局/绘制 */
+  .node-list>.node:nth-child(n+7){animation:none}
+  .node-list>.node{content-visibility:auto;contain-intrinsic-size:auto 320px}
+  .node{animation:mrhxFade .3s cubic-bezier(.22,.61,.36,1) both;position:relative;background:#fff;border:1px solid #ecebe9;border-radius:14px;padding:12px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04);list-style:none;transition:border-color .2s,box-shadow .2s,transform .18s cubic-bezier(.2,.8,.2,1)}
+/* 2026-11-24 入场节奏：前 6 张错峰 15ms，之后统一 90ms，整段控制在 400ms 内（动效库·元素进场节奏） */
+.node-list>.node:nth-child(2){animation-delay:15ms}
+.node-list>.node:nth-child(3){animation-delay:30ms}
+.node-list>.node:nth-child(4){animation-delay:45ms}
+.node-list>.node:nth-child(5){animation-delay:60ms}
+.node-list>.node:nth-child(6){animation-delay:75ms}
+.node-list>.node:nth-child(n+7){animation-delay:90ms}
+/* 按压回弹：按下缩 3.5%，封面反向放大，松手 180ms 收回（动效库·按压回弹） */
+.node:active{transform:scale(.965)}
+.node .image{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.node:active .image{transform:scale(1.03)}
+@media (prefers-reduced-motion: reduce){.node{animation:none!important;transition:none!important}.node:active{transform:none}.node:active .image{transform:none}}
+  .node:hover{border-color:#f0b4b6;box-shadow:0 6px 18px rgba(229,72,77,.08)}
+  .node .bullet{background:#e5484d;box-shadow:0 1px 3px rgba(229,72,77,.3)}
+  .node .bullet .bullet-dot{background:#fff}
+  .node.collapsed > .bullet{background-color:#dee0e3}
+  .node.collapsed > .bullet .bullet-dot{background-color:rgb(100,106,115)}
+  .node .content{font-size:14px;font-weight:600;line-height:1.5;word-break:break-word}
+  .node .note{font-size:12px;color:#666;line-height:1.6;margin-top:4px;word-break:break-word;white-space:pre-wrap}
+  /* 帖子页原始模板给 .title 写了 padding-left:10px，会让标题比顶部导航多缩进 10px、左边缘对不齐。
+     这里显式归零（本文件晚于页面内联样式，同优先级后者胜）。 */
+  .title{font-size:20px;font-weight:700;word-break:break-word;text-align:center;background:#fff;border:1px solid #ecebe9;border-radius:12px;padding:14px 16px;margin:16px auto 10px}
+  .mrhx-views{font-size:12px;font-weight:400;color:#999;margin-left:8px;white-space:nowrap}
+  body.mrhx-grid2 .node-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px 14px;margin-left:0}
+  body.mrhx-grid2 .node{margin-bottom:0;display:flex;flex-direction:column;padding:0;overflow:hidden;transition:border-color .25s,box-shadow .25s,transform .25s}
+  body.mrhx-grid2 .node:hover{border-color:#f0b4b6;transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.08)}
+  body.mrhx-grid2 .node .bullet{display:none}
+  body.mrhx-grid2 .node .image-list{order:-1;margin:0;padding:0;display:block;background:#f4f2ef;overflow:hidden}
+  body.mrhx-grid2 .node .image-list .image-row{margin:0;display:block}
+  body.mrhx-grid2 .node .image-list img.image{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#f4f2ef;border-radius:0;cursor:pointer;transition:transform .3s}
+  body.mrhx-grid2 .node:hover .image-list img.image{transform:scale(1.04)}
+  body.mrhx-grid2 .node .content{order:1;margin:10px 14px 0;min-height:0;padding:0;font-size:14px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.mrhx-grid2 .node .note{order:2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:4px 14px 0;font-size:12px;color:#888;line-height:1.65}
+  body.mrhx-grid2 .node.exp .note{display:block;-webkit-line-clamp:unset;-webkit-box-orient:vertical;max-height:none;overflow:visible}
+  body.mrhx-grid2 .node .mrhx-dl{order:3;margin:8px 14px 12px}
+  /* 2026-10-16（站长）下载区所有按钮（网盘 + 解压/作弊/赞助码，码按钮由脚本运行时注入）一律
+     拉伸铺满整行、文字居中：单按钮整行、两个各半、三个三份；挤不下时 flex-wrap 换行仍各自铺满。
+     2026-10-17 修正：min-width 必须>0——11 条自定义链接时 flex-basis:0 会把每个按钮压成一字宽
+     （文字竖排，站长实测"本站其他资源"卡）；≥7em 保证可读，放不下自动换行成多行两列 */
+  body.mrhx-grid2 .node .mrhx-dl > *{flex:1 1 0;max-width:none;min-width:6em;box-sizing:border-box;justify-content:center;text-align:center}
+  body.mrhx-grid2 .node .img-tip{order:4;display:block;margin:0 14px 12px;font-size:11px;color:#aaa;text-align:center}
+  body.mrhx-grid2 .node.exp .img-tip{display:none}
+  body.mrhx-grid2 .node .exp-hint{order:5;display:none;margin:0 14px 12px;padding:4px 12px;border-radius:99px;border:1px solid #e5e6e8;color:#666;font-size:11px;font-weight:600;width:max-content;max-width:calc(100% - 28px);cursor:pointer}
+  body.mrhx-grid2 .node .exp-hint:hover{border-color:#e5484d;color:#e5484d}
+  body.mrhx-grid2 .node-full{grid-column:1/-1;display:flex;flex-direction:column}
+  body.mrhx-grid2 .node-full .content{display:block;-webkit-line-clamp:unset;overflow:visible}
+  body.mrhx-grid2 .node-full .note{display:block;-webkit-line-clamp:unset;-webkit-box-orient:vertical;max-height:none;overflow:visible}
+  /* 求助公告卡：标题「求助公告」与下面 5 条公告原本隔了 19px（12+7），看着松散，
+     站长要求往上靠一点 —— 只收窄这张卡的标题下边距，别的卡片不受影响。 */
+  body.mrhx-grid2 .node-full .content{margin:12px 14px 0;text-align:center}
+  body.mrhx-grid2 .node-full .note{margin:0 14px 0;margin-top:0}
+  body.mrhx-grid2 .node-full .content{padding-bottom:1px;text-align:center}
+  .mrhx-plat{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:10px;font-weight:600;font-style:normal;vertical-align:2px;letter-spacing:.5px;color:#fff;background:#e5484d;white-space:nowrap}
+  /* 2026-10-16：平台徽章叠加封面图左下角（demo 定稿）——图片永不截断，徽章必可见 */
+  .node .image-list{position:relative}
+  .mrhx-plat-cover{position:absolute;left:10px;bottom:10px;z-index:2;margin:0;padding:3px 10px;font-size:11px;vertical-align:baseline}
+  /* 图片加载动效（JS 给未加载完的卡片图加 .mrhx-img-loading）：按原比例灰色占位 + 转圈，
+     加载完成淡入；失败/无 JS 则图正常显示，不会永久转圈 */
+  .image-row{position:relative}
+  .image-row img.image{transition:opacity .35s ease;max-width:100%;height:auto}
+  .image-row img.image.mrhx-img-loading{opacity:0}
+  /* 可点开的游戏卡图片：现在是可聚焦的触发元素（键盘 Enter/空格 也能打开弹窗） */
+  .image-row img.image[role="button"]{cursor:pointer}
+  .image-row img.image:focus-visible{outline:2px solid #e5484d;outline-offset:2px;border-radius:6px}
+  .image-row:has(> img.image.mrhx-img-loading)::before{content:'';position:absolute;inset:0;background-color:#ececec;background-image:linear-gradient(100deg,#ececec 28%,#f7f6f5 50%,#ececec 72%);background-size:200% 100%;background-repeat:no-repeat;animation:mrhx-shimmer 1.15s linear infinite;pointer-events:none}
+  /* 通用骨架屏（skeleton + shimmer）：带 .mrhx-img-loading 的图片本体显示「灰底 + 流光」。
+     图片本身不透明，加载完自动盖住灰底；类由注入脚本在 load/error 后移除。
+     覆盖首页缩略图 .covers img、网格卡 .gcard .cover img 等原本没有底色的图位。 */
+  img.mrhx-img-loading{background-color:#ececec;background-image:linear-gradient(100deg,#ececec 28%,#f7f6f5 50%,#ececec 72%);background-size:200% 100%;background-repeat:no-repeat;animation:mrhx-shimmer 1.15s linear infinite}
+  @keyframes mrhx-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){img.mrhx-img-loading{animation:none}}
+  /* 901-1280 小窗/中屏：导航收紧间距防截断（与 gen.js NAV_CSS 同步维护） */
+  @media (min-width:1201px) and (max-width:1400px){
+    .hd-bar{gap:10px}
+    .hd-bar .menu{gap:8px}
+    .hd-bar .menu a{padding:9px 10px;font-size:13px}
+    .hd-bar .logo img{width:112px}
+    .hd-bar .acts{margin-left:8px}
+  }
+  @media (max-width:720px){
+    body.narrow{padding-left:12px !important;padding-right:12px !important;padding-bottom:28px !important}
+    header{padding:0 0 10px}
+    .hd-bar{padding:7px 12px;gap:10px}
+    .hd-bar .logo img{width:100px}
+    .hd-bar .icon-btn{width:34px;height:34px}
+    .nav-drop .drop-menu a{font-size:13px;padding:8px 10px}
+    .title{font-size:18px;line-height:28px;padding:11px 14px;margin:14px auto 8px}
+    .node-list{margin-left:0}
+    .node{padding:12px;border-radius:12px}
+    .node .bullet{display:none}
+    .node .content{font-size:14px}
+    /* 下载行布局（2026-10-14 定稿）：行内所有按钮（下载 / 解压码 / 作弊码）由同一套规则管，
+   ★尺寸完全一致、一行两个自动换行，顺序即 DOM 顺序（下载 → 解压码 → 作弊码）。
+   4 个 = 2+2；3 个 = 2+1；2 个 = 同一行；1 个 = 半行宽（不拉满整行）。 */
+.mrhx-dl > *{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;flex:1 1 40%;max-width:calc(50% - 4px);min-width:0;min-height:30px}
+    /* 手机端底部导航：上一期/下一期固定小尺寸靠两端，中间组可横滑兜底。
+       ★2026-10-26 晚：加了第 5 个按钮「赞助本站」后，342px 可用宽度下必须把 gap 与内边距压紧，
+         否则「官网」会被挤出可视区、赞助按钮文字被裁（站长截图「赞助:」）。内边距 ≤8px 是硬上限，
+         再大会溢出；改文案或加按钮前先按 342px 重算一遍总宽。 */
+    .mrhx-navrow{gap:4px}
+    .mrhx-navrow .mrhx-btn-nav{flex:0 0 auto;padding:7px 9px;font-size:12px}
+    .mrhx-navmid{justify-content:center;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .mrhx-navmid::-webkit-scrollbar{display:none}
+    .mrhx-navmid .mrhx-btn-nav{flex:0 0 auto;padding:7px 8px;font-size:12px}
+    body.mrhx-grid2 .node-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    body.mrhx-grid2 .node{border-radius:12px}
+    body.mrhx-grid2 .node .content{margin:10px 12px 0}
+    body.mrhx-grid2 .node-full .content{text-align:center}
+    li.mrhx-announce{padding:0 12px 6px}
+    li.mrhx-announce .mra-t{font-size:14px;padding:8px 0 5px;margin-bottom:6px}
+    li.mrhx-announce .mra-b{font-size:12px;line-height:1.6}
+    body.mrhx-grid2 .node .note{margin:6px 12px 0;font-size:12px}
+    body.mrhx-grid2 .node .mrhx-dl{margin:8px 12px 12px}
+    body.mrhx-grid2 .node .img-tip{margin:0 12px 12px}
+    body.mrhx-grid2 .node .exp-hint{margin:0 12px 12px}
+    body.mrhx-grid2 .mrhx-dl > *{padding:6px 5px;font-size:12px}
+    @media (max-width:380px){body.mrhx-grid2 .mrhx-dl > *{font-size:11px;padding:5px 5px}}
+    .image-list .image{max-width:100% !important}
+  }
+  .mrhx-comments{width:100%;max-width:100%;min-width:0;margin-top:24px;padding-top:16px;border-top:2px solid #ecebe9;box-sizing:border-box}
+  .mrhx-comments *{box-sizing:border-box}
+  .mrhx-comments h2{font-size:17px;color:#2b2b2b;margin-bottom:12px;display:flex;align-items:baseline;gap:8px;font-weight:700}
+  .mrhx-cnum{font-size:12px;color:#aaa;font-weight:400}
+  .mrhx-citem{width:100%;min-width:0;max-width:100%;box-sizing:border-box;background:#fff;border:1px solid #ecebe9;border-radius:10px;padding:12px 14px;margin-bottom:6px;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:.2s}
+  .mrhx-citem:hover{border-color:#f0b4b6;box-shadow:0 6px 18px rgba(229,72,77,.08)}
+  .mrhx-creply-item{width:auto;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #ecebe9;border-left:3px solid #f0b4b6;border-radius:10px;background:#fdf9f7;box-shadow:0 1px 2px rgba(0,0,0,.02);padding:10px 12px;margin-top:6px}
+  .mrhx-creply-item:hover{border-color:#f0b4b6;box-shadow:0 4px 12px rgba(229,72,77,.06)}
+  .mrhx-thread{margin-top:4px;padding-left:0;overflow:hidden}
+  .mrhx-chead{display:flex;align-items:center;gap:6px;margin-bottom:3px;min-width:0}
+  .mrhx-cav{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#fbc4c7,#e5484d);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mrhx-cmeta{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+  .mrhx-cmeta b{font-size:12px;color:#2b2b2b;font-weight:600}
+  .mrhx-replyto{font-size:10px;color:#e58d0a;font-weight:500;white-space:nowrap}
+  .mrhx-cmeta .mrhx-ctime{font-size:10px;color:#b8b2aa}
+  .mrhx-ccontent{font-size:12px;color:#444;line-height:1.6;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;padding-left:28px;margin-top:0}
+  .mrhx-cbar{margin-top:4px;padding-left:28px;display:flex;gap:4px}
+  .mrhx-cbtn{border:1px solid #ecebe9;background:#faf9f7;color:#888;font-size:11px;cursor:pointer;padding:3px 10px;border-radius:99px;transition:.2s}
+  .mrhx-cbtn:hover{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+  .mrhx-cdel{color:#c93a3f}
+  .mrhx-cdel:hover{color:#fff;background:#e5484d;border-color:#e5484d}
+  .mrhx-cav-admin{background:linear-gradient(135deg,#ff6b3d,#e5484d)}
+  .mrhx-cbadge{display:inline-block;background:#e5484d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:4px;letter-spacing:.5px}
+  .mrhx-cpin{background:#e58d0a}
+  .mrhx-citem-admin{border-color:#f0b4b6;background:linear-gradient(180deg,#fff,#fff8f7)}
+  .mrhx-cpop{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px}
+  .mrhx-cpop.show{display:flex}
+  .mrhx-cpop-box{background:#fff;border-radius:14px;max-width:430px;width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:mrhxFade .25s ease both}
+  .mrhx-cpop-box h3{font-size:15px;color:#2b2b2b;margin-bottom:10px}
+  .mrhx-cpop-box p{font-size:13px;color:#555;line-height:1.9}
+  .mrhx-cpop-ok{margin-top:16px;width:100%;border:none;background:#e5484d;color:#fff;padding:10px 0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+  .mrhx-cpop-ok:hover{background:#c93a3f}
+  .mrhx-cempty{font-size:13px;color:#999;padding:14px 4px;text-align:center}
+  .mrhx-cform{margin-top:14px;background:#fff;border:1px solid #ecebe9;border-radius:13px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);box-sizing:border-box;overflow:hidden}
+  .mrhx-cform-title{font-size:14px;font-weight:700;color:#2b2b2b;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .mrhx-cform-title::before{content:'';width:4px;height:14px;border-radius:2px;background:#e5484d}
+  .mrhx-crow{display:flex;gap:10px;margin-bottom:10px}
+  .mrhx-crow input{flex:1;border:1px solid #e2e0dc;border-radius:9px;padding:10px 12px;font-size:13px;font-family:inherit;background:#faf9f7;min-width:0;transition:.2s}
+  .mrhx-cform textarea{width:100%;border:1px solid #e2e0dc;border-radius:9px;padding:11px 12px;font-size:13px;font-family:inherit;background:#faf9f7;min-height:82px;resize:vertical;box-sizing:border-box;transition:.2s}
+  .mrhx-cform textarea:focus,.mrhx-crow input:focus{outline:none;border-color:#e5484d;background:#fff;box-shadow:0 0 0 3px rgba(229,72,77,.08)}
+  .mrhx-csub{justify-content:space-between;align-items:center;margin-bottom:0}
+  .mrhx-csub button{border:none;background:#e5484d;color:#fff;padding:10px 26px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+  .mrhx-csub button:hover{background:#c93a3f}
+  .mrhx-csub button:disabled{opacity:.5;cursor:not-allowed}
+  .mrhx-creply{font-size:12px;color:#e5484d;font-weight:500}
+  .mrhx-cfold-wrap{position:relative;transition:max-height .4s cubic-bezier(.4,0,.2,1)}
+  .mrhx-cfold-wrap.mrhx-cfolded{max-height:280px;overflow:hidden}
+  .mrhx-cmore-wrap{text-align:center}
+  .mrhx-cfold-mask{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 70%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px}
+  .mrhx-cfold-mask:not(.mrhx-cfold-show){display:none}
+  .mrhx-cfbtn{display:inline-block;border:1px solid #f0b4b6;background:#fff;color:#e5484d;padding:8px 24px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;box-shadow:0 4px 14px rgba(229,72,77,.12)}
+  .mrhx-cfbtn:hover{background:#fdf3f3;border-color:#e5484d;transform:translateY(-1px)}
+  .mrhx-cinline-form{margin-top:8px;padding:12px;background:#faf9f7;border:1px solid #ecebe9;border-radius:10px;animation:mrhxFade .2s ease both;box-sizing:border-box;overflow:hidden}
+  .mrhx-cinline-form textarea{width:100%;border:1px solid #e2e0dc;border-radius:8px;padding:10px 12px;font-size:13px;font-family:inherit;background:#fff;min-height:60px;resize:vertical;box-sizing:border-box;transition:.2s;margin-bottom:8px}
+  .mrhx-cinline-form textarea:focus{outline:none;border-color:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.08)}
+  .mrhx-cinline-form .mrhx-cinline-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mrhx-cinline-form .mrhx-cinline-row input{flex:1;min-width:80px;border:1px solid #e2e0dc;border-radius:8px;padding:8px 10px;font-size:12px;font-family:inherit;background:#fff}
+  .mrhx-cinline-form .mrhx-cinline-row input:focus{outline:none;border-color:#e5484d}
+  .mrhx-cinline-form .mrhx-cinline-send{border:none;background:#e5484d;color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+  .mrhx-cinline-form .mrhx-cinline-send:hover{background:#c93a3f}
+  .mrhx-cinline-form .mrhx-cinline-send:disabled{opacity:.5;cursor:not-allowed}
+  .mrhx-cinline-form .mrhx-cinline-cancel{border:1px solid #ecebe9;background:#fff;color:#888;padding:8px 14px;border-radius:8px;font-size:12px;cursor:pointer;transition:.2s;white-space:nowrap}
+  .mrhx-cinline-form .mrhx-cinline-cancel:hover{color:#e5484d;border-color:#f0b4b6}
+  .mrhx-cinline-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .mrhx-cinline-to{font-size:12px;color:#e58d0a;font-weight:600}
+  .mrhx-cinline-x{border:none;background:none;color:#999;font-size:12px;cursor:pointer;padding:2px 8px;border-radius:99px}
+  .mrhx-cinline-x:hover{color:#e5484d;background:#fdf3f3}
+  /* 2026-10-14 修「缩短评论压住评论」：吸底时按钮会盖在正文上。加白色渐隐底带 + 内边距，
+   按钮落在干净条带上，不再像"和评论叠在一起"。 */
+.mrhx-cfbar{text-align:center;margin-top:6px;position:sticky;bottom:10px;z-index:50;pointer-events:none;background:linear-gradient(to top,#fff 62%,rgba(255,255,255,0));padding:14px 0 6px}
+  /* 展开后「缩短评论/加载更多」按钮吸底跟随：评论区很长时不用滚回底部才能点；按钮本体可点，周围透明区域不拦截页面点击 */
+  .mrhx-cfbar .mrhx-cfbtn{pointer-events:auto;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  @media (max-width:720px){.mrhx-crow{flex-direction:column;margin-bottom:6px}.mrhx-creply-item{padding:8px 10px;margin-top:3px}.mrhx-cav{width:20px;height:20px;font-size:10px}.mrhx-ccontent{padding-left:0;overflow-wrap:anywhere;word-break:break-word}.mrhx-cbar{padding-left:0}}
+  .mrhx-top{position:fixed;right:20px;bottom:24px;z-index:9999;width:44px;height:44px;border-radius:50%;background:#e5484d;color:#fff;font-size:20px;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(229,72,77,.4);opacity:0;pointer-events:none;transition:.3s;line-height:1}
+  .mrhx-top.show{opacity:1;pointer-events:auto}
+  .mrhx-top:hover{transform:translateY(-3px);background:#c93a3f}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}}
+  :focus-visible{outline:2px solid #e5484d;outline-offset:2px;border-radius:4px}
+  /* 触屏设备：禁用 hover 上浮/放大（触摸后 hover 态会残留，吸底按钮上浮会被白色遮罩裁切） */
+  @media (hover:none){
+    .mrhx-btn:hover,.mrhx-cbtn:hover,.mrhx-cfbtn:hover,.mrhx-top:hover{transform:none !important;box-shadow:none !important}
+    .node:hover{transform:none !important}
+    body.mrhx-grid2 .node:hover{transform:none !important}
+    body.mrhx-grid2 .node:hover .image-list img.image{transform:none !important}
+  }
+  .mrhx-popup[role='dialog']:focus-visible{outline:2px solid #e5484d;outline-offset:2px}
+  /* 游戏介绍弹窗（卡片布局原型） */
+  .mrhx-detail{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:9998;animation:mrhxDimIn .2s ease both}
+  .mrhx-detail.show{display:flex}
+  /* 「卡片弹出」：弹窗的位移与缩放由 gen.js 注入的脚本按触发卡片位置逐帧设置（FLIP），
+     所以这里不能给 box 加 animation，否则会盖掉脚本写进去的 transform，变成从屏幕中央凭空出现 */
+  .mrhx-detail-box{overscroll-behavior:contain;background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:80vh;overflow:auto;padding:24px 26px;position:relative;scrollbar-width:none;-ms-overflow-style:none}
+  .mrhx-detail-box::-webkit-scrollbar{display:none;width:0;height:0}
+  .mrhx-detail-box .mrhx-detail-close{position:absolute;top:14px;right:16px;border:none;background:#f4f2ef;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:#666;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .mrhx-detail-box .mrhx-detail-close:hover{background:#e5484d;color:#fff}
+  .mrhx-detail-box h2{font-size:15px;margin-bottom:12px;color:#2b2b2b}
+  .mrhx-detail-box .mrhx-detail-from{font-size:12px;color:#999;margin-bottom:10px;line-height:1.5}
+  .mrhx-detail-box .mrhx-detail-from b{color:#e5484d;font-weight:600}
+  .mrhx-detail-box .mrhx-detail-text{font-size:14px;line-height:1.9;color:#444;white-space:pre-wrap;word-break:break-word}
+  .mrhx-detail-box .mrhx-detail-back{margin-top:18px;width:100%;border:none;background:#e5484d;color:#fff;padding:11px 0;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+  .mrhx-detail-box .mrhx-detail-back:hover{background:#c93a3f}
+  @media (hover:none){
+    .mrhx-detail-box .mrhx-detail-close:hover,.mrhx-detail-box .mrhx-detail-back:hover{transform:none !important}
+  }
+
+/* 手机端：更多菜单改为左侧抽屉（与 gen.js 的 NAV_CSS 同一份，改一处必须同步另一处） */
+@media (max-width:1200px){
+  /* 手机端：「更多」菜单改为左侧抽屉（2026-10-03 用户定稿，替代原来横排展开的 drop-menu） */
+  .nav-mask{position:fixed;inset:0;background:rgba(20,18,17,.34);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:40}
+  .nav-mask.open{opacity:1;pointer-events:auto}
+  #mrhxMoreDrop{position:fixed;inset:0;z-index:41;display:block;opacity:0;pointer-events:none;transition:opacity .28s ease}
+  #mrhxMoreDrop.open{opacity:1;pointer-events:auto}
+  #mrhxMoreDrop>div{overflow:visible;height:100%}
+  #mrhxMoreDrop .drop-inner{position:absolute;top:0;left:0;bottom:0;width:272px;margin:0;border:0;border-right:1px solid #ecebe9;border-radius:0 14px 14px 0;box-shadow:6px 0 28px rgba(0,0,0,.12);padding:0;display:flex;flex-direction:column;overflow:hidden;opacity:1;transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  #mrhxMoreDrop.open .drop-inner{transform:none}
+  #mrhxMoreDrop .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #f0eeec;flex-shrink:0}
+  #mrhxMoreDrop .drawer-head img{width:104px;border-radius:8px;display:block}
+  #mrhxMoreDrop .drawer-close{width:40px;height:40px;border-radius:50%;border:1px solid #ecebe9;background:#faf9f7;color:#666;font:inherit;font-size:18px;line-height:1;cursor:pointer;flex-shrink:0}
+  #mrhxMoreDrop .drawer-close:hover{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+  #mrhxMoreDrop .drop-menu{flex-direction:column;flex-wrap:nowrap;gap:8px;padding:12px 14px;overflow-y:auto;flex:0 1 auto}
+  #mrhxMoreDrop .drop-menu a{flex:0 0 auto;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#3a3a3a;background:#faf9f7;border:1px solid #ecebe9;padding:13px 14px;border-radius:12px;text-align:left;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+  #mrhxMoreDrop .drop-menu a:hover,#mrhxMoreDrop .drop-menu a.on{background:#fdf3f3;border-color:#f0b4b6;color:#e5484d}
+}
+
+/* 免责声明页脚（与 gen.js 内联 NAV_CSS 同一份，改一处必须同步另一处） */
+footer .disc{display:inline-block;max-width:640px;margin-top:6px;color:#b4b0a9;line-height:1.7}
+footer .disc-link,footer a{color:#e5484d;text-decoration:none}
+footer .disc-link:hover{text-decoration:underline}
+footer .foot-mail{font-size:13.5px;font-weight:600}
+
+/* ===== 2026-10-10 补齐：平台筛选 + 抽屉菜单图标样式（与 NAV_CSS 同步，帖子页此前缺失导致图标撑成大黑块） ===== */
+.plat-dd{position:relative;flex-shrink:0}
+.hd-bar .plat-slot{display:flex;align-items:center;flex-shrink:0;margin-left:auto;padding-left:12px}
+.plat-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#555;background:#fff;border:1px solid #ecebe9;border-radius:10px;padding:9px 14px;cursor:pointer;font-family:inherit;transition:.18s;white-space:nowrap}
+.plat-btn:hover,.plat-dd.open .plat-btn{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+.plat-btn .chev{width:12px;height:12px;stroke:#999;fill:none;stroke-width:2.2;stroke-linecap:round;transition:transform .2s}
+.plat-btn .pic{display:none;width:16px;height:16px;stroke:#999;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.plat-btn .pl-head{display:none}
+.plat-dd.open .plat-btn .chev{transform:rotate(180deg)}
+.plat-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:150px;background:#fff;border:1px solid #ecebe9;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:6px;display:none;z-index:30}
+.plat-dd.open .plat-menu{display:block}
+.plat-menu button{display:block;width:100%;text-align:left;font-family:inherit;font-size:13px;color:#555;background:none;border:none;border-radius:8px;padding:9px 12px;cursor:pointer;transition:.15s}
+.plat-menu button:hover{background:#fdf3f3;color:#e5484d}
+.plat-menu button.on{background:#fdf3f3;color:#e5484d;font-weight:700}
+#mrhxMoreDrop .plat-dd{display:block;width:100%;box-sizing:border-box;padding:0 14px 12px;margin-top:-4px}
+#mrhxMoreDrop .plat-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;box-sizing:border-box;font-size:15px;font-weight:600;color:#3a3a3a;background:#faf9f7;border:1px solid #ecebe9;border-radius:12px;padding:13px 14px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+#mrhxMoreDrop .plat-btn .pic{display:block}
+#mrhxMoreDrop .plat-btn .pl-desk{display:none}
+#mrhxMoreDrop .plat-btn .pl-head{display:inline}
+#mrhxMoreDrop .plat-btn .chev{margin-left:auto}
+#mrhxMoreDrop .plat-btn:hover,#mrhxMoreDrop .plat-dd.open .plat-btn{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+#mrhxMoreDrop .plat-btn .chev{width:14px;height:14px;stroke:#999;stroke-width:2.2;flex-shrink:0}
+#mrhxMoreDrop .plat-dd.open .plat-btn .chev{stroke:#e5484d}
+#mrhxMoreDrop .plat-menu{position:static;display:none;min-width:0;width:100%;box-sizing:border-box;margin-top:8px;border:1px solid #ecebe9;border-radius:12px;box-shadow:none;padding:6px;background:#fff}
+#mrhxMoreDrop .plat-dd.open .plat-menu{display:block}
+#mrhxMoreDrop .plat-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;text-align:left;font-size:14px;color:#555;background:#faf9f7;border:1px solid #f0eeec;border-radius:9px;padding:11px 13px;margin-bottom:6px}
+#mrhxMoreDrop .plat-menu button:last-child{margin-bottom:0}
+#mrhxMoreDrop .plat-menu button:hover{color:#e5484d;border-color:#f0b4b6;background:#fdf3f3}
+#mrhxMoreDrop .plat-menu button.on{color:#e5484d;background:#fdf3f3;border-color:#f0b4b6;font-weight:700}
+#mrhxMoreDrop .drop-menu a .nic{width:16px;height:16px;stroke:#999;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#mrhxMoreDrop .drop-menu a:hover .nic,#mrhxMoreDrop .drop-menu a.on .nic{stroke:#e5484d}
+
+
+/* ===== 2026-10-14 「数据已丢失」标记（copycode.js 在缺下载行的卡片上自动打点；补回链接自动消失）===== */
+.mrhx-lost{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:10px;font-weight:600;font-style:normal;vertical-align:2px;letter-spacing:.5px;color:#fff;background:#9aa0a6;white-space:nowrap}
+
+
+/* ===== 2026-10-14 评论区三件（站长反馈）=====
+   ① 「缩短评论」原来吸底悬浮（sticky + 白色渐隐底带），会压住评论区上方内容，
+      实测在短页面上正好切到"发表评论"表单的邮箱栏。改为绝对定位到"评论区"标题行右侧，
+      和标题同一水平线：既不再遮挡正文，位置也固定可预期。
+   ② .mrhx-comments 加底部留白：评论区后面有落脚空间，滚到底时表单不会贴在屏幕底边被切。 */
+.mrhx-comments{position:relative;padding-bottom:110px}
+.mrhx-comments .mrhx-cfbar{position:absolute;top:2px;right:0;bottom:auto;left:auto;margin:0;padding:0;text-align:right;background:none;box-shadow:none;pointer-events:auto;z-index:6}
+.mrhx-comments .mrhx-cfbar .mrhx-cfbtn{background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+
+/* ===== 2026-10-14（站长）父子评论 UI 一致 =====
+   原来：子评论 .mrhx-creply-item 是 width:auto + 粉色底 + 3px 粉色左边框 + 行内 20px 左缩进，
+        父评论 .mrhx-citem 是 width:100% + 白底 + 1px 灰边框 —— 两者像两个物种，且右边对齐、左边少一截。
+   现在：子评论与父评论同宽、同底(白)、同边框(1px 灰)、同圆角(10px)、同内边距，去掉缩进。
+        层级不改视觉差，改由顶部「回复 @昵称」标记表达（.mrhx-replyto 已有）。
+   注意：缩进是 comments.js 里的行内样式，所以必须同时改 JS，光改 CSS 无效。 */
+.mrhx-comments .mrhx-creply-item{width:100%;min-width:0;max-width:100%;background:#fff;border:1px solid #ecebe9;border-left:1px solid #ecebe9;border-radius:10px;padding:12px 14px;margin:0 0 6px}
+.mrhx-comments .mrhx-creply-item:hover{border-color:#f0b4b6;box-shadow:0 6px 18px rgba(229,72,77,.08)}
+@media (max-width:720px){.mrhx-comments .mrhx-creply-item{padding:8px 10px;margin:0 0 6px}}
+
+
+/* ===== 2026-10-14（站长）：缩短评论回到「评论区」标题旁边 =====
+   上一版我把它绝对定位到标题行最右边，站长反馈"跑到最右边去了"。
+   现在它就在标题文字旁边（骨架里已挪进 h2），这里只需把定位重置为行内。 */
+.mrhx-comments h2 .mrhx-cfbar{position:static;display:inline-block;margin:0 0 0 10px;vertical-align:middle;text-align:left;background:none;padding:0;z-index:auto}
+
+
+/* ===== 2026-10-14（站长）：缩短评论要"正中间" =====
+   站长要求：按钮与「评论区」字样同一行（平行）＋水平位置在正中间，不靠左不靠右。
+   上一版把它做成 h2 里的行内块 → 紧挨标题文字，电脑上看着靠左。
+   现在：钉在标题行上、横跨整行、内容水平垂直居中（标题文字仍在左边，互不遮挡）。 */
+.mrhx-comments h2{position:relative}
+.mrhx-comments h2 .mrhx-cfbar{position:absolute;top:0;left:0;right:0;height:100%;display:flex;align-items:center;justify-content:center;margin:0;padding:0;background:none;box-shadow:none;text-align:center;pointer-events:none;z-index:6}
+/* 兜底：浏览器若还缓存着旧骨架（按钮是标题下方的独立块），也让它压在标题行正中 */
+.mrhx-comments .mrhx-cfbar{position:absolute;top:4px;left:0;right:0;bottom:auto;display:block;margin:0;padding:0;background:none;box-shadow:none;text-align:center;pointer-events:none;z-index:6}
+.mrhx-comments .mrhx-cfbar .mrhx-cfbtn{pointer-events:auto}
+
+
+/* ===== 2026-10-14（站长）：缩短评论与「评论区」字样叠在一起 =====
+   站长反馈：按钮和标题文字/评论列表叠在一起了，给的两种办法是"评论区往下降一降"或"按钮往上提一提"。
+   这里按第一种做：给标题行一个 34px 的固定高度（按钮在行内垂直居中），并让列表整体下移 12px。
+   这样按钮仍然和「评论区」同一行、仍然水平居中，但和上下内容都不再重叠。 */
+.mrhx-comments h2{position:relative;display:flex;align-items:center;min-height:34px;margin-bottom:12px}
+.mrhx-comments h2 .mrhx-cfbar{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0;background:none;box-shadow:none;pointer-events:none;z-index:6}
+.mrhx-comments .mrhx-cfbar .mrhx-cfbtn{pointer-events:auto}
+
+
+/* ===== 2026-10-14（站长）评论组框：父评论 + 它的回复 = 一个框 =====
+   组盒负责表达层级（取代左缩进），组内父/子评论仍保持同宽同底色（站长要的 UI 一致）。 */
+.mrhx-cgroup{background:#fcfbfa;border:1px solid #efeceb;border-radius:14px;padding:10px 12px 6px;margin:0 0 12px}
+.mrhx-cgroup .mrhx-cgroup-hd{font-size:11px;color:#a09590;margin:0 0 6px 2px;font-weight:500}
+.mrhx-cgroup > .mrhx-citem{margin-bottom:6px}
+.mrhx-cgroup .mrhx-creply-item{margin:0 0 6px}
+@media (max-width:720px){.mrhx-cgroup{padding:8px 10px 4px;border-radius:12px}}
+
+
+/* ===== 2026-10-14 评论区过渡动画（站长："都有一个过渡的动画效果 而不是瞬间就没了"）=====
+   纯 CSS、不动 JS：① 评论淡入（加载/加载更多时自然浮现）② 组框淡入 ③ 加载更多等待态
+   ④ 收起/展开遮罩透明度过渡 ⑤ 尊重系统"减少动态效果"。 */
+@keyframes mrhxCIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes mrhxGFade{from{opacity:0}to{opacity:1}}
+.mrhx-comments .mrhx-citem{animation:mrhxCIn .22s ease-out both}
+.mrhx-comments .mrhx-cgroup{animation:mrhxGFade .26s ease-out both}
+.mrhx-comments .mrhx-cfold-mask{transition:opacity .28s ease}
+.mrhx-comments .mrhx-cmore-wrap{transition:opacity .25s ease}
+.mrhx-comments #mrhx-cmore-btn{transition:opacity .2s ease,transform .2s ease}
+.mrhx-comments #mrhx-cmore-btn[disabled],.mrhx-comments #mrhx-cfbar-btn[disabled]{opacity:.55;cursor:progress}
+.mrhx-comments .mrhx-cloading{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 0;font-size:12px;color:#a09590}
+.mrhx-comments .mrhx-cloading::before{content:'';width:12px;height:12px;border:2px solid #e5e0de;border-top-color:#e5484d;border-radius:50%;animation:mrhxSpin .7s linear infinite}
+@keyframes mrhxSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mrhx-comments .mrhx-citem,.mrhx-comments .mrhx-cgroup,.mrhx-comments .mrhx-cloading::before{animation:none}}
+
+/* 2026-10-19：弹窗滚到底抖一下提醒（帖子页此前缺此样式，导致旧修复失效） */
+@keyframes mrhxBump{0%{transform:translateY(0)}35%{transform:translateY(7px)}70%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+.mrhx-detail-box.mrhx-bump{animation:mrhxBump .32s ease}
+
+
+/* 2026-11-24 跳转动效：跨文档视图过渡（Chrome 126+ 生效，其余浏览器自动忽略，无副作用） */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: mrhxVtOut .16s ease both; }
+::view-transition-new(root) { animation: mrhxVtIn .2s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes mrhxVtOut { from { opacity: 1 } to { opacity: 0 } }
+@keyframes mrhxVtIn { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}

@@ -1,0 +1,108 @@
+{
+  "site": {
+    "name": "Tsinho黄油站",
+    "logoEm": "黄油站",
+    "tag": "每日更新 · PC+安卓双平台",
+    "footer": "by Tsinho 发布 · 本站仅供学习交流，请于下载后 24 小时内删除，支持正版"
+  },
+  "disclaimer": {
+    "enabled": true,
+    "url": "mianze.html",
+    "short": "本站资源来自互联网公开渠道与网友投稿分享，版权归原作者及权利人所有；本站不托管文件本体，第三方网盘的速度与时效不可控。站内资源会持续维护，失效或缺解压码欢迎在评论区反馈。"
+  },
+  "announcement": {
+    "enabled": true,
+    "title": "【公告】",
+    "lines": [
+      "未满18周岁禁止进入本站点",
+      "⚠️服务器在国外，图片加载慢/无法评论请开VPN",
+      "一、游戏求助",
+      "求游戏可在任意文章评论区留言",
+      "所有求助的游戏将发布至「求助贴」",
+      "二、进度通知",
+      "游戏发布后系统自动邮件通知！还请填写常用邮箱！",
+      "链接失效请评论区留言，我下班会补上",
+      "三、联系方式",
+      "站长QQ：3496454360",
+      "站长邮箱：Tsinhos@qq.com",
+      "QQ群：1063428520（主）· 1063427149（二）· 636931604（三）",
+      "Telegram频道：t.me/Tsinhox",
+      "本站永久免费！无广告！永不增设付费功能！",
+      "如果觉得本站体验不错！可以到顶部赞助页支持一下！感谢！",
+      "-Tsinho黄油站-"
+    ]
+  },
+  "groups": [
+    {
+      "name": "主群",
+      "qq": "1063428520",
+      "url": "https://qm.qq.com/q/E3WKZvqwAa"
+    },
+    {
+      "name": "二群",
+      "qq": "1063427149",
+      "url": "https://qm.qq.com/q/WBvMMALeYS"
+    },
+    {
+      "name": "三群",
+      "qq": "636931604",
+      "url": "https://qm.qq.com/q/FGM3WKIoyA"
+    }
+  ],
+  "contacts": [
+    {
+      "name": "站长QQ",
+      "url": "https://qm.qq.com/q/Ya8wQpPaeW"
+    },
+    {
+      "name": "站长邮箱",
+      "url": "mailto:Tsinhos@qq.com",
+      "copy": "Tsinhos@qq.com"
+    },
+    {
+      "name": "Telegram群聊",
+      "url": "https://t.me/Tsinhox"
+    }
+  ],
+  "comments": {
+    "enabled": true,
+    "url": "https://kydmccknlbpczeqppbtc.supabase.co",
+    "statsUrl": "https://kydmccknlbpczeqppbtc.supabase.co",
+    "anonKey": "sb_publishable_OfNqFNohTdrmzZ8dtu5bZQ_LcTk5iF9"
+  },
+  "build": {
+    "excludePosts": [
+      "index.html",
+      "publish.html",
+      "Tsinhoht.html",
+      "search.html",
+      "email-preview.html",
+      "comments-preview.html",
+      "site-preview.html",
+      "jinri.html",
+      "404.html",
+      "tutorial.html",
+      "tools.html",
+      "导航栏原型.html",
+      "导航栏悬浮效果对比.html",
+      "sponsor.html"
+    ]
+  },
+  "seo": {
+    "url": "https://tkporl.github.io/mrhyfx/",
+    "title": "Tsinho黄油站 - 黄油游戏合集下载|galgame资源站（PC+安卓）",
+    "description": "Tsinho黄油站收录6400+款黄油游戏：galgame合集、PC黄油、安卓黄油每日更新，免费下载附解压工具与新手指南。",
+    "keywords": "黄油站,黄油游戏下载,galgame资源站,galgame合集下载,绅士游戏,安卓黄油,PC黄油,Tsinho黄油站",
+    "verification": {
+      "google": "VpsDgk3IMraB1pVzxdJKFU9S_2X4q15ShE3z3BLz6pY",
+      "bing": "",
+      "baidu": "",
+      "sogou": "",
+      "yandex": "0ad787015695e649"
+    }
+  },
+  "imgbed": {
+    "enabled": true,
+    "baseUrl": "https://tsinho.us.ci"
+  }
+}

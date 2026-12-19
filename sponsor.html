@@ -2,50 +2,322 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>赞助 · Tsinho黄油站</title>
-<meta name="description" content="Tsinho黄油站赞助支持：来自粉丝提议，自愿参与，不影响任何功能使用。">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>赞助支持 · Tsinho黄油站</title>
+<meta name="description" content="Tsinho黄油站赞助支持：本站永久免费、无广告，服务器与带宽是持续开销。如果对你有帮助，可以请站长喝杯咖啡，感谢每一份支持。">
+<meta name="author" content="Tsinho">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="https://tkporl.github.io/hyfxdyx/sponsor.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tsinho黄油站">
+<meta property="og:title" content="赞助支持 · Tsinho黄油站">
+<meta property="og:description" content="微信扫码 / 支付宝扫码支持站点，感谢每一份赞助。">
+<meta property="og:url" content="https://tkporl.github.io/hyfxdyx/sponsor.html">
+<meta property="og:image" content="https://tkporl.github.io/mrhyfx/assets/sponsor/weixin.webp">
+
 <link rel="icon" href="https://tsinho.us.ci/file/1790008576207_80AE7775A1BFBF55701C9E76FBD31274.webp" type="image/webp">
 <link rel="apple-touch-icon" href="https://tsinho.us.ci/file/1790008576207_80AE7775A1BFBF55701C9E76FBD31274.webp">
+<link rel="stylesheet" href="assets/css/site.css?v=cf060a8b">
+<style>header{padding:10px 20px 0}@media (max-width:720px){header{padding:10px 14px 0}}</style>
 <style>
+/* 2026-10-28 v3：整页重排（站长：原来容器太窄显小）。
+   宽容器 1120px + 两栏（左=感谢名单，右=统计/收款码/说明 sticky）。
+   纸感暖底、发丝边、微阴影；数字 tabular-nums。 */
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#faf9f7;color:#2b2b2b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;min-height:100vh}
-main{max-width:900px;margin:0 auto;padding:28px 20px 44px}
-.upd{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2e2e2;border-left:4px solid #e5484d;border-radius:12px;padding:14px 18px;margin-bottom:26px;font-size:14px;color:#666;box-shadow:0 1px 3px rgba(0,0,0,.04);flex-wrap:wrap;line-height:1.7}
-.upd .tag{background:#fdf1f1;color:#e5484d;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
-.qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:26px}
-.qr-card{background:#fff;border:1px solid #ecebe9;border-radius:14px;padding:16px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.qr-card img{width:100%;max-width:320px;height:auto;margin:0 auto;border-radius:10px}
-.qr-card .cap{margin-top:10px;font-size:14px;color:#666}
-.qr-card .cap b{color:#e5484d}
-.thanks{background:#fff;border:1px solid #ecebe9;border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.thanks .h{font-size:15px;font-weight:700;color:#e5484d;margin-bottom:10px}
-.tstep{font-size:13.5px;color:#666;line-height:1.9}
-footer{border-top:1px solid #ecebe9;padding:24px 20px;text-align:center;color:#999;font-size:12px}
-footer a{color:#e5484d;text-decoration:none}
-@media (max-width:720px){main{padding:18px 14px 32px}.qr-grid{grid-template-columns:1fr}}
+body{background:#faf7f4;color:#2f2a26;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:30px 24px 64px}
+
+.page-head{text-align:center;margin:6px 0 24px}
+.page-head h1{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#241f1b}
+.page-head .sub{font-size:13.5px;color:#a2968c;margin-top:8px}
+
+.card{background:#fffefc;border:1px solid rgba(120,80,60,.10);border-radius:18px;box-shadow:0 1px 3px rgba(90,60,40,.05)}
+.intro{padding:22px 26px;margin:20px 0 0}
+.intro .lead{font-size:15px;font-weight:700;color:#e5484d;margin-bottom:12px}
+.intro p{font-size:14px;line-height:1.95;color:#5c534c}
+.intro p+p{margin-top:8px}
+
+/* 2026-10-28 v4：收款码归主位（站长：码是主位不是副位）。
+   左=收款码大卡 + 统计，右=感谢名单，说明四格沉到底部通栏。 */
+/* 2026-10-28 v6：改成上下堆叠（站长要求与手机端一致：码在上、名单在下） */
+.layout{display:flex;flex-direction:column;gap:20px}
+.col-a,.col-b{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* 统计：两格并排、各自居中（单栏通栏时不会被拉到左右两端） */
+.stats{display:grid;grid-template-columns:1fr;border-bottom:1px solid rgba(120,80,60,.08)}
+.stat-cell{padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.stat-cell+.stat-cell{border-left:1px solid rgba(120,80,60,.08)}
+.stat-cell .lbl{font-size:12.5px;color:#a2968c;letter-spacing:.04em}
+.stat-cell .val{font-size:36px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#e5484d;line-height:1}
+.stat-cell.green .val{color:#1a7f37}
+
+/* 收款码：主位，越大越好扫 */
+.pay{padding:0;overflow:hidden}
+/* 码撑满卡宽：与上面 .stats 的两格同宽同中心（去掉 max-width，gap 归零，靠 .box 内边距留白） */
+.pay .qr-row{margin:22px auto 0;padding:0;gap:0}
+.pay-note{padding:16px 24px 20px;text-align:center;font-size:12px;color:#a2968c;letter-spacing:.02em}
+.qr-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.qr-item{text-align:center;min-width:0}
+.qr-item .box{padding:14px}
+/* 两码之间加一条竖分隔线，与上面 .stats 的分隔线同款 —— 四宫格结构，界限清楚又不破坏对齐 */
+.qr-item+.qr-item{border-left:1px solid rgba(120,80,60,.08)}
+/* 两张原图的留白比例不同：微信图案占宽 85.4%、支付宝 90.6%，所以视觉上一小一大。
+   给支付宝补一圈内边距（左右各 2.87%），把图案压到与微信等大；两张元素宽度本身是相同的。 */
+.qr-item:nth-child(2) img{padding:2.87%}
+.qr-item img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:9px;background:#fff}
+.qr-item .cap{font-size:12.5px;color:#6b625b;margin-top:10px;font-weight:600}
+
+/* 感谢名单：胶囊标签云（去掉金额与序号后，原来的两列行式右半边全空，很空） */
+.board{overflow:hidden;margin-top:20px}
+.board-head{display:flex;align-items:baseline;justify-content:space-between;padding:18px 24px 15px;border-bottom:1px solid rgba(120,80,60,.08)}
+.board-head h2{font-size:15px;font-weight:700;color:#241f1b}
+.board-head span{font-size:11.5px;color:#a2968c}
+.board-list{list-style:none;display:flex;flex-wrap:wrap;gap:9px;padding:20px 22px 10px}
+.board-list li{display:inline-flex;align-items:center;max-width:100%;padding:8px 15px;border-radius:999px;
+  background:rgba(120,80,60,.05);border:1px solid rgba(120,80,60,.09);font-size:13.5px;color:#4a4038;
+  line-height:1.25;transition:background .18s,border-color .18s,color .18s}
+.board-list li:hover{background:rgba(229,72,77,.07);border-color:rgba(229,72,77,.22);color:#c23a3e}
+.board-list li:nth-child(1){background:linear-gradient(180deg,#fff9ef,#fdf0dd);border-color:rgba(229,165,10,.38);color:#96690f;font-weight:700}
+.board-list li:nth-child(2){border-color:rgba(152,160,168,.42)}
+.board-list li:nth-child(3){border-color:rgba(192,131,86,.34)}
+.board-foot{padding:14px 24px;font-size:11.5px;color:#b0a59a;text-align:center;border-top:1px solid rgba(120,80,60,.06)}
+.board-list .empty{padding:26px 24px;text-align:center;color:#b0a59a;font-size:13px}
+
+/* 说明：底部通栏 4 列 */
+.tips{padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.tip{background:#fbf9f6;border-radius:12px;padding:12px 13px;min-width:0}
+.tip strong{display:block;font-size:12.5px;color:#3a332d;margin-bottom:4px}
+.tip span{font-size:11.5px;color:#8d837a;line-height:1.6;display:block}
+
+footer{border-top:1px solid rgba(120,80,60,.10);padding:26px 20px;text-align:center;color:#a2968c;font-size:12px}
+
+@media (max-width:1080px){.layout{grid-template-columns:minmax(0,1fr) 366px}}
+@media (max-width:920px){
+  main{padding:20px 16px 48px}
+  .layout{gap:16px}
+  .tips{grid-template-columns:1fr 1fr}
+  .page-head h1{font-size:24px}
+  .stat-cell .val{font-size:30px}
+  .intro{padding:18px 20px}
+}
+@media (max-width:420px){
+  .qr-row{gap:10px}
+  .pay .qr-row{padding:0 16px}
+  .qr-item .box{padding:7px}
+  .board-list li{padding:0 16px;height:46px;gap:10px}
+  .stat-row{padding:16px 18px}
+}
 </style>
-<link rel="icon" href="https://tsinho.us.ci/file/1790008576207_80AE7775A1BFBF55701C9E76FBD31274.webp" type="image/webp">
-<link rel="apple-touch-icon" href="https://tsinho.us.ci/file/1790008576207_80AE7775A1BFBF55701C9E76FBD31274.webp">
 </head>
 <body>
-<header><div id="siteNav"></div></header>
+<!--mrhx-header-start--><header>
+<div class="hd-bar">
+  <a class="logo" href="index.html"><img src="logo.webp" alt="Tsinho黄油站"></a>
+  <nav class="menu" aria-label="主导航">
+    <a href="sponsor.html" class="on" aria-current="page">赞助</a>
+    <a href="guide.html">新手指南</a>
+    <a href="https://tkporl.github.io/mrhyfx-app/" target="_blank" rel="noreferrer">Tsinho游戏库APP</a>
+    <a href="tools.html">游戏/解压工具</a>
+    <a href="download.html">网盘不限速教程</a>
+    <div class="res-dd" id="mrhxResDD">
+      <button type="button" class="res-btn" aria-expanded="false" aria-controls="mrhxResMenu">
+        其他资源<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="res-menu" id="mrhxResMenu">
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZXpjCvuYya" target="_blank" rel="noreferrer">看片软件</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZYCq0tEPqe" target="_blank" rel="noreferrer">VPN节点</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZXpjCvtWww" target="_blank" rel="noreferrer">成人壁纸</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZYCq0tErl5" target="_blank" rel="noreferrer">实用软件</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZXSmDnDp67" target="_blank" rel="noreferrer">影音娱乐</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZZesFZFmhv" target="_blank" rel="noreferrer">游戏破解版合集</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2uh93dUP2tWw5" target="_blank" rel="noreferrer">节点搭建教程</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZXyki94Dgr" target="_blank" rel="noreferrer">不限速工具</a>
+        <a href="https://yun.139.com/shareweb/#/w/i/2sNZWXhByB6bp" target="_blank" rel="noreferrer">网盘不限速教程</a>
+        <a href="https://tkporl.github.io/" target="_blank" rel="noreferrer">Tsinho资源库</a>
+        <a href="https://tkporl.github.io/tainhodaohuangzhan/Tsinho%E6%89%8B%E6%9C%BA%E7%AB%AF.html" target="_blank" rel="noreferrer">Tsinho资源库（在线版）</a>
+      </div>
+    </div>
+  </nav>
+  <div class="plat-slot" id="gwPlatSlot"></div>
+  <div class="acts">
+    <button type="button" class="icon-btn ann-btn" id="mrhxAnnBtn" aria-label="查看公告" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M4 9.6h3.1L13 5.3v13.4l-5.9-4.3H4a1 1 0 0 1-1-1v-3.8a1 1 0 0 1 1-1Z"/><path d="M16.6 8.9a4.3 4.3 0 0 1 0 6.2"/><path d="M19.2 6.6a7.7 7.7 0 0 1 0 10.8"/></svg>
+      <span class="ico-label">公告</span>
+    </button>
+    <button type="button" class="icon-btn search-btn" aria-label="搜索游戏" aria-expanded="false" aria-controls="mrhxSearchDrop">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L21 21"/></svg>
+      <span class="ico-label">搜索</span>
+    </button>
+    <button type="button" class="icon-btn more-btn" aria-label="更多导航" aria-expanded="false" aria-controls="mrhxMoreDrop">
+      <svg viewBox="0 0 24 24" style="stroke:none">
+        <circle class="dot dot-1" cx="6.5" cy="12" r="1.9" fill="#666"></circle>
+        <circle class="dot dot-2" cx="12" cy="12" r="1.9" fill="#666"></circle>
+        <circle class="dot dot-3" cx="17.5" cy="12" r="1.9" fill="#666"></circle>
+      </svg>
+      <span class="ico-label">菜单</span>
+    </button>
+  </div>
+</div>
+
+<div class="nav-drop" id="mrhxSearchDrop">
+  <div>
+    <div class="drop-inner">
+      <form class="search-row" action="search.html" method="get" role="search">
+        <input type="text" name="q" placeholder="开启精彩搜索" autocomplete="off" aria-label="搜索游戏名称">
+        <button class="go" type="submit" aria-label="开始搜索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L21 21"/></svg></button>
+        <button class="x" type="button" data-nav-close aria-label="关闭搜索">×</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="nav-drop" id="mrhxMoreDrop">
+  <div>
+    <div class="drop-inner">
+      <div class="drawer-head">
+        <img src="logo.webp" alt="Tsinho黄油站">
+        <button type="button" class="drawer-close" data-nav-close aria-label="关闭菜单">×</button>
+      </div>
+      <div class="drawer-body">
+        <nav class="drop-menu" aria-label="站点导航">
+          <a href="sponsor.html" class="on" aria-current="page"><svg class="nic" viewBox="0 0 24 24"><path d="M12 20s-7-4.3-9.2-8.5C1.4 8.4 3.3 5 6.7 5c2.1 0 3.5 1.1 4.3 2.4h2C13.8 6.1 15.2 5 17.3 5c3.4 0 5.3 3.4 3.9 6.5C19 15.7 12 20 12 20Z"/></svg>赞助</a>
+          <a href="guide.html"><svg class="nic" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M8 8h8"/><path d="M8 12h5"/></svg>新手指南</a>
+          <a href="https://tkporl.github.io/mrhyfx-app/" target="_blank" rel="noreferrer"><svg class="nic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>Tsinho游戏库APP</a>
+          <a href="tools.html"><svg class="nic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4L15 12l-3-3 2.7-2.7Z"/></svg>游戏/解压工具</a>
+          <a href="download.html"><svg class="nic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>网盘不限速教程</a>
+          <a href="mianze.html"><svg class="nic" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.2c0 4.6 3.2 8 7.5 9.8 4.3-1.8 7.5-5.2 7.5-9.8V6L12 3Z"/></svg>免责声明</a>
+          <a href="https://tkporl.github.io/hyfxdyx/" target="_blank" rel="noreferrer"><svg class="nic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.9 5.7 3.9 9s-1.4 6.4-3.9 9c-2.5-2.6-3.9-5.7-3.9-9s1.4-6.4 3.9-9Z"/></svg>备用站</a>
+        </nav>
+        <div class="drawer-res" id="mrhxDrawerRes">
+          <button type="button" class="drawer-res-btn" aria-expanded="false" aria-controls="mrhxDrawerResG">
+            <svg class="nic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+            其他资源<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="drawer-res-g" id="mrhxDrawerResG">
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZXpjCvuYya" target="_blank" rel="noreferrer">看片软件</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZYCq0tEPqe" target="_blank" rel="noreferrer">VPN节点</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZXpjCvtWww" target="_blank" rel="noreferrer">成人壁纸</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZYCq0tErl5" target="_blank" rel="noreferrer">实用软件</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZXSmDnDp67" target="_blank" rel="noreferrer">影音娱乐</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZZesFZFmhv" target="_blank" rel="noreferrer">游戏破解版合集</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2uh93dUP2tWw5" target="_blank" rel="noreferrer">节点搭建教程</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZXyki94Dgr" target="_blank" rel="noreferrer">不限速工具</a>
+            <a href="https://yun.139.com/shareweb/#/w/i/2sNZWXhByB6bp" target="_blank" rel="noreferrer">网盘不限速教程</a>
+            <a href="https://tkporl.github.io/" target="_blank" rel="noreferrer">Tsinho资源库</a>
+            <a href="https://tkporl.github.io/tainhodaohuangzhan/Tsinho%E6%89%8B%E6%9C%BA%E7%AB%AF.html" target="_blank" rel="noreferrer">Tsinho资源库（在线版）</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-mask" id="mrhxNavMask"></div>
+</header><!--mrhx-header-end-->
+
 <main>
-  <div class="upd"><span class="tag">赞助支持</span>来自粉丝提议，自愿参与，不影响任何功能使用</div>
-  <div class="qr-grid">
-    <div class="qr-card"><img src="assets/sponsor/weixin.webp" alt="微信赞赏码" width="396" height="386"><div class="cap"><b>微信</b> 扫码赞赏</div></div>
-    <div class="qr-card"><img src="assets/sponsor/alipay.webp" alt="支付宝赞助码" width="1146" height="1136"><div class="cap"><b>支付宝</b> 扫码赞助</div></div>
+  <div class="page-head">
+    <h1>赞助支持 · Tsinho黄油站</h1>
+    <p class="sub">为热爱发电的纯净小站 ✨</p>
+    </div>
+
+
+  <div class="layout">
+    <section class="card pay">
+      <div class="qr-row">
+        <div class="qr-item">
+          <div class="box"><img src="assets/sponsor/weixin.webp" alt="微信赞赏码" width="396" height="386"></div>
+          <div class="cap">请站长喝杯咖啡 ☕️</div>
+        </div>
+        <div class="qr-item">
+          <div class="box"><img src="assets/sponsor/alipay.webp" alt="支付宝赞赏码" width="1146" height="1136"></div>
+          <div class="cap">给服务器充点电 ⚡</div>
+        </div>
+      </div>
+      <p class="pay-note">微信 / 支付宝扫码即可 · 金额随意，一分也是心意</p>
+    </section>
   </div>
-  <div class="thanks">
-    <div class="h">说明</div>
-    <div class="tstep">本站永久免费，无广告，永不增设付费功能。</div>
-    <div class="tstep">后端服务、带宽存在持续成本，我个人能承担。</div>
-    <div class="tstep">赞助入口来自粉丝提议，自愿参与。</div>
-    <div class="tstep">大家的收入来之不易！不强求任何赞助！无论是否赞助！都不会影响您正常使用！</div>
-  </div>
+
+  <section class="card intro">
+    <p class="lead">为爱发电，感谢有你 ❤️</p>
+    <p>本站坚持永久免费、无广告，只为给大家提供一个纯粹、干净的小站。</p>
+    <p>随着访问量增加，服务器和带宽是一笔持续的开销。如果你觉得这里的内容对你有帮助，可以请站长喝杯咖啡。</p>
+  </section>
+
+  <section class="card board" id="sponsorBoard">
+    <div class="board-head">
+      <h2>感谢名单</h2>
+    </div>
+    <ol class="board-list" id="spList">
+      <!-- SPONSORS:BEGIN -->
+      <li>东</li>
+      <li>*霜</li>
+      <li>*逸</li>
+      <li>*锐</li>
+      <li>o*a</li>
+      <li>落梅</li>
+      <li>w*w</li>
+      <li>*D</li>
+      <li>*条</li>
+      <li>**祥</li>
+      <li>杜康</li>
+      <li>半岛铁何</li>
+      <li>*点</li>
+      <li>待定</li>
+      <li>*宇</li>
+      <li>岁月留余香，心间存暖阳</li>
+      <li>鵷鶵</li>
+      <li>**杰</li>
+      <li>智障法师</li>
+      <li>waitougou</li>
+      <li>NEKO</li>
+      <li>*茜</li>
+      <li>崆無雾</li>
+      <li>*莉</li>
+      <li>火星驻地球大使馆总领事丛嫌临时工</li>
+      <li>*陈</li>
+      <li>**绯</li>
+      <li>一包鼠条</li>
+      <li>*旭</li>
+      <li>L*t</li>
+      <li>MIK</li>
+      <li>**新</li>
+      <li>*凯</li>
+      <li>马三三见好就收</li>
+      <li>*铭</li>
+      <li>*方</li>
+      <li>*诗</li>
+      <!-- SPONSORS:END -->
+    </ol>
+    <div class="board-foot" id="spFoot"></div>
+  </section>
+
+  <section class="card tips">
+    <div class="tip"><strong>📦 永久免费</strong><span>无广告，无付费功能</span></div>
+    <div class="tip"><strong>🚀 持续运营</strong><span>用于支付服务器与带宽</span></div>
+    <div class="tip"><strong>🎁 粉丝提议</strong><span>来自大家的自发支持</span></div>
+    <div class="tip"><strong>🔧 全用在硬开销</strong><span>服务器 · 域名 · 图床，一分不挪</span></div>
+  </section>
 </main>
-<footer>数据自动同步自 <a href="https://tkporl.github.io/mrhyfx/" target="_blank" rel="noreferrer">Tsinho黄油站</a> · 本站仅供学习交流，请于下载后 24 小时内删除，支持正版</footer>
-<script src="assets/js/nav.js?v=20261009e"></script>
+
+<footer>by Tsinho 发布 · 本站仅供学习交流，请于下载后 24 小时内删除，支持正版</footer>
+<script src="assets/js/nav.js?v=9739953a"></script>
+<script src="assets/js/smooth.js?v=a53dfb02"></script>
+<script>
+/* 2026-11-12：感谢名单改为静态写在 HTML 里（后台「赞助记录」点「同步名单到赞助页」写回本文件）。
+   页面不再请求 Supabase，名单为空时整块隐藏，条数由脚本数出来。 */
+(function () {
+  var boardBox = document.getElementById('sponsorBoard');
+  var listEl = document.getElementById('spList');
+  var footEl = document.getElementById('spFoot');
+  if (!boardBox || !listEl) return;
+  var n = listEl.querySelectorAll('li').length;
+  if (!n) { boardBox.hidden = true; return; }
+  boardBox.hidden = false;
+  if (footEl) footEl.textContent = '共 ' + n + ' 笔赞助 · 名单由站长手动登记，如有遗漏欢迎在评论区告诉我';
+})();
+</script>
+
+<script src="assets/js/app-card.js"></script>
 </body>
 </html>

@@ -1,0 +1,26 @@
+{
+  "_readme": "多仓库图片分发配置（2026-12-13）。hosts[tag] = 该帖图片所在仓库；未登记的 tag 留在主仓 TKPORL/mrhyfx。active = 新帖图片默认进哪个仓库（后台发布器读它）。改完必须提交，gen.js 与后台都读这一份。",
+  "active": "TKPORL/mrhyfx-img2",
+  "hosts": {
+    "2026910pc": "TKPORL/mrhyfx-img2",
+    "2026904pcaz": "TKPORL/mrhyfx-img2",
+    "20261209pc": "TKPORL/mrhyfx-img2",
+    "20261213pc": "TKPORL/mrhyfx-img2",
+    "8.17pc": "TKPORL/mrhyfx-img2",
+    "game": "TKPORL/mrhyfx-img2",
+    "20261128pc": "TKPORL/mrhyfx-img2",
+    "20261119pc": "TKPORL/mrhyfx-img2",
+    "20261125pcaz": "TKPORL/mrhyfx-img2",
+    "20261130pcaz": "TKPORL/mrhyfx-img2",
+    "20261127pcaz": "TKPORL/mrhyfx-img2",
+    "20261126pc": "TKPORL/mrhyfx-img2",
+    "20261124pc": "TKPORL/mrhyfx-img2",
+    "20261122pcaz": "TKPORL/mrhyfx-img2",
+    "20261121pc": "TKPORL/mrhyfx-img2",
+    "20261120pcaz": "TKPORL/mrhyfx-img2",
+    "20261115pc": "TKPORL/mrhyfx-img2",
+    "20261117pcaz": "TKPORL/mrhyfx-img2",
+    "20261116pc": "TKPORL/mrhyfx-img2",
+    "20261216pc": "TKPORL/mrhyfx-img2"
+  }
+}
